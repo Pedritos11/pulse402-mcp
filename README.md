@@ -3,6 +3,7 @@
 [![npm](https://img.shields.io/npm/v/pulse402-mcp.svg)](https://www.npmjs.com/package/pulse402-mcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 [![MCP](https://img.shields.io/badge/MCP-stdio-blue.svg)](https://modelcontextprotocol.io)
+[![pulse402-mcp MCP server](https://glama.ai/mcp/servers/Pedritos11/pulse402-mcp/badges/score.svg)](https://glama.ai/mcp/servers/Pedritos11/pulse402-mcp)
 
 Model Context Protocol (MCP) server for **[Pulse402](https://api.pulse402.com)**, a pay-per-call data API for AI agents. It gives Claude Desktop, Cursor, Windsurf, Cline, Glama.ai and other MCP clients seven tools for:
 
