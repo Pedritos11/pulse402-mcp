@@ -1,0 +1,5 @@
+node_modules
+test
+*.tgz
+.env
+.env.*

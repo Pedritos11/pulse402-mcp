@@ -1,0 +1,57 @@
+{
+  "name": "pulse402-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for Pulse402 (https://api.pulse402.com): pump.fun risk signals and Polymarket/Kalshi prediction-market data, paid per call via x402 USDC on Base.",
+  "type": "module",
+  "bin": {
+    "pulse402-mcp": "./bin/pulse402-mcp.js"
+  },
+  "main": "./src/server.js",
+  "exports": {
+    ".": "./src/server.js",
+    "./client": "./src/pulse402-client.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE",
+    "glama.json"
+  ],
+  "scripts": {
+    "start": "node ./bin/pulse402-mcp.js",
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "x402",
+    "pulse402",
+    "pump.fun",
+    "solana",
+    "polymarket",
+    "kalshi",
+    "prediction-markets",
+    "base",
+    "usdc",
+    "claude",
+    "cursor"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Pedritos11/pulse402-mcp.git"
+  },
+  "mcpName": "io.github.Pedritos11/pulse402-mcp",
+  "engines": {
+    "node": ">=20"
+  },
+  "homepage": "https://api.pulse402.com",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@x402/core": "^2.35.0",
+    "@x402/evm": "^2.35.0",
+    "viem": "^2.58.15",
+    "zod": "^4.6.7"
+  }
+}
