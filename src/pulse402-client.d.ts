@@ -12,6 +12,8 @@ export interface Pulse402ClientOptions {
   baseUrl?: string;
   maxUsdPerCall?: number | string;
   privateKey?: string;
+  /** Pulse402 API key (free tier or Pro), sent as X-API-Key. Defaults to PULSE402_API_KEY. */
+  apiKey?: string;
   signer?: Pulse402Signer;
   timeoutMs?: number;
   fetch?: typeof fetch;
@@ -22,6 +24,7 @@ export interface Pulse402Config {
   baseUrl: string;
   maxUsdPerCall: number;
   privateKey?: string;
+  apiKey?: string;
   signer?: Pulse402Signer;
   timeoutMs: number;
   fetch: typeof fetch;
@@ -43,7 +46,11 @@ export type Pulse402EndpointKey =
   | "wallet_sniper_profile"
   | "deployer_reputation"
   | "prediction_spreads"
-  | "prediction_orderbook";
+  | "prediction_orderbook"
+  | "prediction_history"
+  | "polymarket_wallet"
+  | "smart_wallets"
+  | "smart_flow";
 
 export interface Pulse402Result {
   ok: boolean;
@@ -74,7 +81,7 @@ export declare function buildUrl(
   baseUrl: string,
   endpointKey: Pulse402EndpointKey,
   pathParams?: Record<string, string | number>,
-  query?: Record<string, string | number | undefined | null>,
+  query?: Record<string, string | number | boolean | undefined | null>,
 ): string;
 export declare function selectRequirement(paymentRequired: unknown): { requirement?: any; atomic?: string; error?: string };
 export declare function fetchHealth(cfg: Pulse402Config): Promise<Pulse402Result>;
@@ -82,5 +89,5 @@ export declare function callPaid(
   cfg: Pulse402Config,
   endpointKey: Exclude<Pulse402EndpointKey, "health">,
   pathParams?: Record<string, string | number>,
-  query?: Record<string, string | number | undefined | null>,
+  query?: Record<string, string | number | boolean | undefined | null>,
 ): Promise<Pulse402Result>;

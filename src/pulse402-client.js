@@ -2,6 +2,8 @@
  * Shared Pulse402 x402 client logic.
  *
  * Flow for a paid endpoint:
+ *   0. If PULSE402_API_KEY (or options.apiKey) is set, every request carries X-API-Key.
+ *      A key that covers the endpoint gets HTTP 200 directly and nothing is paid.
  *   1. GET the resource without payment.
  *   2. If the server answers 402, decode the x402 PaymentRequired challenge
  *      (PAYMENT-REQUIRED header, or the JSON body for v1).
@@ -21,7 +23,7 @@ export const DEFAULT_MAX_USD_PER_CALL = 0.05;
 export const BASE_MAINNET = "eip155:8453";
 export const BASE_USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
 export const USDC_DECIMALS = 6;
-export const VERSION = "0.1.0";
+export const VERSION = "0.4.0";
 
 /** Catalog of Pulse402 endpoints exposed by the distribution packages. */
 export const ENDPOINTS = {
@@ -31,7 +33,7 @@ export const ENDPOINTS = {
     path: "/health",
     priceUsd: 0,
     description:
-      "Free Pulse402 service status: live endpoint list with prices, cache freshness, indexed mint/deployer/wallet counts and prediction-market collector status.",
+      "Live Pulse402 API status, dataset freshness (indexed pump.fun mints, snipers, deployers, Polymarket/Kalshi markets and cross-venue pairs), and endpoint pricing. Free.",
   },
   pump_regime: {
     tool: "pulse402_pump_regime",
@@ -39,7 +41,7 @@ export const ENDPOINTS = {
     path: "/v1/pump-regime",
     priceUsd: 0.01,
     description:
-      "Live Solana pump.fun market regime (HOT/NORMAL/COLD) computed from launches, graduations and 30-minute survival, updated every minute. Includes graduation velocity and risk context.",
+      "Live Solana pump.fun market regime (HOT, NORMAL, or COLD) from hourly launches, graduations, and 30-min survival rate, updated every minute. Costs $0.01 USDC on Base via x402, free with a free-tier X-API-Key (10k/mo shared pump.fun pool), or with a Pro API key.",
   },
   gatekeeper: {
     tool: "pulse402_gatekeeper",
@@ -47,7 +49,7 @@ export const ENDPOINTS = {
     path: "/v1/gatekeeper/{mint}",
     priceUsd: 0.02,
     description:
-      "Pre-buy PASS/CAUTION/AVOID risk verdict for a pump.fun token mint: risk_score, deployer history, sniper/bundle activity, holder concentration and buyer flow.",
+      "Pre-buy PASS/CAUTION/AVOID/INSUFFICIENT_DATA risk check for a Solana pump.fun token: risk score (null when INSUFFICIENT_DATA), data_status, verdict_basis, coverage metadata (unmeasured fields are null, never 0), deployer history, snipers/bundles, holder concentration, and buyer flow. Free with a free-tier X-API-Key (10k/mo shared pump.fun pool), with a Pro API key, or $0.02 USDC on Base via x402.",
   },
   wallet_sniper_profile: {
     tool: "pulse402_wallet_sniper_profile",
@@ -55,7 +57,7 @@ export const ENDPOINTS = {
     path: "/v1/wallet/{address}/sniper-profile",
     priceUsd: 0.02,
     description:
-      "Sniper / smart-money track record for a Solana wallet: tokens sniped and graduated, unbiased graduation hit rate (ws_r1 stream only), bundle rate, slot-0 buys, buy sizes, sell behaviour, label and 0-100 smart_money_score / risk_score.",
+      "Historical early-buy / sniper profile for a Solana wallet: tokens sniped, unbiased graduation hit rate, bundle rate, slot-0 buys, label (SMART_SNIPER, BUNDLE_FARMER, etc.), and 0-100 smart-money and risk scores. Costs $0.02 USDC on Base via x402, free with a free-tier X-API-Key (10k/mo shared pump.fun pool), or with a Pro API key.",
   },
   deployer_reputation: {
     tool: "pulse402_deployer_reputation",
@@ -63,7 +65,7 @@ export const ENDPOINTS = {
     path: "/v1/deployer/{wallet}",
     priceUsd: 0.005,
     description:
-      "Deployer reputation for a Solana token creator wallet: total launches, graduations, graduation rate, serial-launcher flag, risk label (PROVEN_CREATOR, SERIAL_LOW_GRAD, SERIAL_MIXED, LOW_HISTORY) and recent launches.",
+      "Historical creator reputation for any Solana pump.fun deployer wallet: total launches, graduations, graduation rate, serial-launcher flag, and risk label. Costs $0.005 USDC on Base via x402, free with a free-tier X-API-Key (10k/mo shared pump.fun pool), or with a Pro API key.",
   },
   prediction_spreads: {
     tool: "pulse402_prediction_spreads",
@@ -71,7 +73,7 @@ export const ENDPOINTS = {
     path: "/v1/prediction-markets/spreads",
     priceUsd: 0.02,
     description:
-      "Cross-venue Polymarket vs Kalshi spreads for strictly matched equivalent markets: YES bid/ask/mid on both venues, gross and net-of-fee executable spread in bps, best direction, liquidity and 24h spread stats.",
+      "Cross-venue Polymarket vs Kalshi executable spreads for strictly matched equivalent prediction markets: YES bid/ask/mid, gross and net spread in bps after taker fees, best direction, top liquidity, and 24h stats. Costs $0.02 USDC on Base via x402, or included with a Pro API key (X-API-Key).",
   },
   prediction_orderbook: {
     tool: "pulse402_prediction_orderbook",
@@ -79,7 +81,39 @@ export const ENDPOINTS = {
     path: "/v1/prediction-markets/orderbook/{venue}/{marketId}",
     priceUsd: 0.01,
     description:
-      "Order book snapshot and history for one Polymarket or Kalshi market: best bid/ask, mid, spread_bps, USD depth within 1/2/5% of best price, imbalance, top levels, window stats and snapshot time series.",
+      "Latest order book snapshot and history for one Polymarket or Kalshi market: best bid/ask, mid, spread_bps, USD depth within 1%/2%/5%, 2% imbalance, top levels, window stats, and snapshot series. Costs $0.01 USDC on Base via x402, or included with a Pro API key (X-API-Key).",
+  },
+  prediction_history: {
+    tool: "pulse402_prediction_history",
+    method: "GET",
+    path: "/v1/prediction-markets/history",
+    priceUsd: 0.025,
+    description:
+      "Historical cross-venue Polymarket vs Kalshi spread and 2% orderbook depth time-series (1-min resolution on top 50 active pairs, 5-min full coverage, up to 14d, optional 5m/15m/1h bucketing) with per-pair summary stats. Costs $0.025 USDC on Base via x402, or included with a Pro API key (X-API-Key).",
+  },
+  polymarket_wallet: {
+    tool: "pulse402_polymarket_wallet",
+    method: "GET",
+    path: "/v1/prediction-markets/wallet/{address}",
+    priceUsd: 0.03,
+    description:
+      "Win-rate profile for any Polymarket wallet: resolved wins/losses, win_rate_pct, profit factor, realized and unrealized PnL, 0-100 smart score, tier, category edge, top open positions, recent closed positions, and recent activity. Costs $0.03 USDC on Base via x402, or included with a Pro API key (X-API-Key).",
+  },
+  smart_wallets: {
+    tool: "pulse402_smart_wallets",
+    method: "GET",
+    path: "/v1/prediction-markets/smart-wallets",
+    priceUsd: 0.025,
+    description:
+      "Ranked Polymarket smart wallets and whales from the top PnL leaderboard, scored by win rate, profit factor, sample size, and realized PnL, with tier, category edge, and filters. Costs $0.025 USDC on Base via x402, or included with a Pro API key (X-API-Key).",
+  },
+  smart_flow: {
+    tool: "pulse402_smart_flow",
+    method: "GET",
+    path: "/v1/prediction-markets/smart-flow",
+    priceUsd: 0.03,
+    description:
+      "Live Polymarket whale consensus and smart-money flow: markets where scored smart wallets hold active exposure or traded recently, with per-outcome exposure and buy/sell USD, dominant outcome and share, 0-100 weighted consensus score, market price, contrarian signals, and top wallets. Costs $0.03 USDC on Base via x402, or included with a Pro API key (X-API-Key).",
   },
 };
 
@@ -135,10 +169,18 @@ export function resolveConfig(options = {}, env = process.env) {
 
   const timeoutMs = Number(options.timeoutMs ?? readEnv(env, "PULSE402_TIMEOUT_MS") ?? 30000);
 
+  // Optional Pulse402 API key (free tier or Pro), sent as the X-API-Key header.
+  // x402 pay-per-call stays the default when no API key is configured.
+  const apiKey = options.apiKey ?? readEnv(env, "PULSE402_API_KEY");
+  if (apiKey !== undefined && !/^[\x21-\x7e]+$/.test(apiKey)) {
+    throw new Pulse402ConfigError("Invalid PULSE402_API_KEY: expected a single token without spaces or control characters.");
+  }
+
   return {
     baseUrl,
     maxUsdPerCall,
     privateKey,
+    apiKey,
     signer: options.signer,
     timeoutMs: Number.isFinite(timeoutMs) && timeoutMs > 0 ? timeoutMs : 30000,
     fetch: options.fetch ?? globalThis.fetch,
@@ -237,7 +279,12 @@ async function doFetch(cfg, url, headers) {
   try {
     return await cfg.fetch(url, {
       method: "GET",
-      headers: { accept: "application/json", "user-agent": cfg.userAgent, ...(headers ?? {}) },
+      headers: {
+        accept: "application/json",
+        "user-agent": cfg.userAgent,
+        ...(cfg.apiKey ? { "x-api-key": cfg.apiKey } : {}),
+        ...(headers ?? {}),
+      },
       signal: ctrl.signal,
     });
   } finally {
@@ -340,7 +387,7 @@ export async function callPaid(cfg, endpointKey, pathParams = {}, query = {}) {
         env: "PULSE402_PRIVATE_KEY",
         fallback_env: "X402_PRIVATE_KEY",
         instructions:
-          "Set PULSE402_PRIVATE_KEY to the hex private key of a dedicated Base wallet holding a small amount of USDC (no ETH needed; the facilitator pays gas), then restart the client. Use PULSE402_MAX_USD_PER_CALL to change the per-call spending cap (default 0.05 USD).",
+          "Set PULSE402_PRIVATE_KEY to the hex private key of a dedicated Base wallet holding a small amount of USDC (no ETH needed; the facilitator pays gas), then restart the client. Use PULSE402_MAX_USD_PER_CALL to change the per-call spending cap (default 0.05 USD). Alternatively, set PULSE402_API_KEY to a Pulse402 API key (sent as X-API-Key): a free key covers the 4 pump.fun endpoints within its monthly quota, and a Pro key covers all paid endpoints including prediction markets.",
       },
     };
   }

@@ -1,7 +1,8 @@
 {
   "name": "pulse402-mcp",
-  "version": "0.1.0",
-  "description": "MCP server for Pulse402 (https://api.pulse402.com): pump.fun risk signals and Polymarket/Kalshi prediction-market data, paid per call via x402 USDC on Base.",
+  "author": "Pedritos11",
+  "version": "0.4.0",
+  "description": "MCP server for Pulse402 (https://api.pulse402.com): pump.fun risk signals and Polymarket/Kalshi prediction-market data. Pay per call via x402 USDC on Base, or use a Pulse402 API key (free tier or Pro).",
   "type": "module",
   "bin": {
     "pulse402-mcp": "./bin/pulse402-mcp.js"
@@ -16,7 +17,8 @@
     "src",
     "README.md",
     "LICENSE",
-    "glama.json"
+    "glama.json",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "start": "node ./bin/pulse402-mcp.js",
