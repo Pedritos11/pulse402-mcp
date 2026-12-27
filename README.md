@@ -32,6 +32,10 @@ Paid endpoints can be paid per call with the [x402](https://www.x402.org/) proto
 
 Full API description: [https://api.pulse402.com/openapi.json](https://api.pulse402.com/openapi.json)
 
+## Free sample dataset
+
+1,000 pump.fun launches with point-in-time deployer history, early-buyer features and a graduation label, free on Hugging Face: [Pedritos11/pulse402-pumpfun-sample](https://huggingface.co/datasets/Pedritos11/pulse402-pumpfun-sample)
+
 ## Quick start
 
 Requires Node.js 20 or newer.
