@@ -23,7 +23,7 @@ export const DEFAULT_MAX_USD_PER_CALL = 0.05;
 export const BASE_MAINNET = "eip155:8453";
 export const BASE_USDC = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913";
 export const USDC_DECIMALS = 6;
-export const VERSION = "0.4.0";
+export const VERSION = "0.4.1";
 
 /** Catalog of Pulse402 endpoints exposed by the distribution packages. */
 export const ENDPOINTS = {
@@ -73,7 +73,7 @@ export const ENDPOINTS = {
     path: "/v1/prediction-markets/spreads",
     priceUsd: 0.02,
     description:
-      "Cross-venue Polymarket vs Kalshi executable spreads for strictly matched equivalent prediction markets: YES bid/ask/mid, gross and net spread in bps after taker fees, best direction, top liquidity, and 24h stats. Costs $0.02 USDC on Base via x402, or included with a Pro API key (X-API-Key).",
+      "Cross-venue Polymarket vs Kalshi executable spreads for strictly matched equivalent prediction markets: YES bid/ask/mid, gross and net spread in bps after taker fees, best direction, top liquidity, and 24h stats. Costs $0.02 USDC on Base via x402, free with a free-tier X-API-Key (1k/mo shared prediction-market pool), or with a Pro API key.",
   },
   prediction_orderbook: {
     tool: "pulse402_prediction_orderbook",
@@ -81,7 +81,7 @@ export const ENDPOINTS = {
     path: "/v1/prediction-markets/orderbook/{venue}/{marketId}",
     priceUsd: 0.01,
     description:
-      "Latest order book snapshot and history for one Polymarket or Kalshi market: best bid/ask, mid, spread_bps, USD depth within 1%/2%/5%, 2% imbalance, top levels, window stats, and snapshot series. Costs $0.01 USDC on Base via x402, or included with a Pro API key (X-API-Key).",
+      "Latest order book snapshot and history for one Polymarket or Kalshi market: best bid/ask, mid, spread_bps, USD depth within 1%/2%/5%, 2% imbalance, top levels, window stats, and snapshot series. Costs $0.01 USDC on Base via x402, free with a free-tier X-API-Key (1k/mo shared prediction-market pool), or with a Pro API key.",
   },
   prediction_history: {
     tool: "pulse402_prediction_history",
@@ -89,7 +89,7 @@ export const ENDPOINTS = {
     path: "/v1/prediction-markets/history",
     priceUsd: 0.025,
     description:
-      "Historical cross-venue Polymarket vs Kalshi spread and 2% orderbook depth time-series (1-min resolution on top 50 active pairs, 5-min full coverage, up to 14d, optional 5m/15m/1h bucketing) with per-pair summary stats. Costs $0.025 USDC on Base via x402, or included with a Pro API key (X-API-Key).",
+      "Historical cross-venue Polymarket vs Kalshi spread and 2% orderbook depth time-series (1-min resolution on top 50 active pairs, 5-min full coverage, up to 14d, optional 5m/15m/1h bucketing) with per-pair summary stats. Costs $0.025 USDC on Base via x402, free with a free-tier X-API-Key (1k/mo shared prediction-market pool), or with a Pro API key.",
   },
   polymarket_wallet: {
     tool: "pulse402_polymarket_wallet",
@@ -97,7 +97,7 @@ export const ENDPOINTS = {
     path: "/v1/prediction-markets/wallet/{address}",
     priceUsd: 0.03,
     description:
-      "Win-rate profile for any Polymarket wallet: resolved wins/losses, win_rate_pct, profit factor, realized and unrealized PnL, 0-100 smart score, tier, category edge, top open positions, recent closed positions, and recent activity. Costs $0.03 USDC on Base via x402, or included with a Pro API key (X-API-Key).",
+      "Win-rate profile for any Polymarket wallet: resolved wins/losses, win_rate_pct, profit factor, realized and unrealized PnL, 0-100 smart score, tier, category edge, top open positions, recent closed positions, and recent activity. Costs $0.03 USDC on Base via x402, free with a free-tier X-API-Key (1k/mo shared prediction-market pool), or with a Pro API key.",
   },
   smart_wallets: {
     tool: "pulse402_smart_wallets",
@@ -105,7 +105,7 @@ export const ENDPOINTS = {
     path: "/v1/prediction-markets/smart-wallets",
     priceUsd: 0.025,
     description:
-      "Ranked Polymarket smart wallets and whales from the top PnL leaderboard, scored by win rate, profit factor, sample size, and realized PnL, with tier, category edge, and filters. Costs $0.025 USDC on Base via x402, or included with a Pro API key (X-API-Key).",
+      "Ranked Polymarket smart wallets and whales from the top PnL leaderboard, scored by win rate, profit factor, sample size, and realized PnL, with tier, category edge, and filters. Costs $0.025 USDC on Base via x402, free with a free-tier X-API-Key (1k/mo shared prediction-market pool), or with a Pro API key.",
   },
   smart_flow: {
     tool: "pulse402_smart_flow",
@@ -113,7 +113,7 @@ export const ENDPOINTS = {
     path: "/v1/prediction-markets/smart-flow",
     priceUsd: 0.03,
     description:
-      "Live Polymarket whale consensus and smart-money flow: markets where scored smart wallets hold active exposure or traded recently, with per-outcome exposure and buy/sell USD, dominant outcome and share, 0-100 weighted consensus score, market price, contrarian signals, and top wallets. Costs $0.03 USDC on Base via x402, or included with a Pro API key (X-API-Key).",
+      "Live Polymarket whale consensus and smart-money flow: markets where scored smart wallets hold active exposure or traded recently, with per-outcome exposure and buy/sell USD, dominant outcome and share, 0-100 weighted consensus score, market price, contrarian signals, and top wallets. Costs $0.03 USDC on Base via x402, free with a free-tier X-API-Key (1k/mo shared prediction-market pool), or with a Pro API key.",
   },
 };
 
@@ -387,7 +387,7 @@ export async function callPaid(cfg, endpointKey, pathParams = {}, query = {}) {
         env: "PULSE402_PRIVATE_KEY",
         fallback_env: "X402_PRIVATE_KEY",
         instructions:
-          "Set PULSE402_PRIVATE_KEY to the hex private key of a dedicated Base wallet holding a small amount of USDC (no ETH needed; the facilitator pays gas), then restart the client. Use PULSE402_MAX_USD_PER_CALL to change the per-call spending cap (default 0.05 USD). Alternatively, set PULSE402_API_KEY to a Pulse402 API key (sent as X-API-Key): a free key covers the 4 pump.fun endpoints within its monthly quota, and a Pro key covers all paid endpoints including prediction markets.",
+          "Set PULSE402_PRIVATE_KEY to the hex private key of a dedicated Base wallet holding a small amount of USDC (no ETH needed; the facilitator pays gas), then restart the client. Use PULSE402_MAX_USD_PER_CALL to change the per-call spending cap (default 0.05 USD). Alternatively, set PULSE402_API_KEY to a Pulse402 API key (sent as X-API-Key): a free key covers the 4 pump.fun endpoints and the 6 prediction-market endpoints within separate monthly quotas, and a Pro key covers all paid endpoints.",
       },
     };
   }

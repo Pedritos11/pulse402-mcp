@@ -349,15 +349,15 @@ test("new v0.2.0 tools sign and deliver 200 against the mock with a throwaway ke
   }
 });
 
-test("package version is 0.4.0", async () => {
+test("package version is 0.4.1", async () => {
   const { VERSION, ENDPOINTS } = await import("../src/pulse402-client.js");
-  assert.equal(VERSION, "0.4.0");
+  assert.equal(VERSION, "0.4.1");
   assert.equal(Object.keys(ENDPOINTS).length, 11);
   assert.equal(ENDPOINTS.smart_flow.path, "/v1/prediction-markets/smart-flow");
   assert.equal(ENDPOINTS.smart_flow.priceUsd, 0.03);
   const client = await connect();
   try {
-    assert.equal(client.getServerVersion()?.version, "0.4.0");
+    assert.equal(client.getServerVersion()?.version, "0.4.1");
   } finally {
     await client.close();
   }
@@ -534,7 +534,7 @@ test("v0.4.0 PULSE402_API_KEY (Pro) is sent as X-API-Key and paid tools return d
   }
 });
 
-test("v0.4.0 free API key covers pump.fun tools; prediction-market tools fall back to the x402 quote", async () => {
+test("v0.4.0 free API key covers pump.fun tools; a used-up prediction pool falls back to the x402 quote", async () => {
   const mock = await startKeyMock();
   const client = await connect({ PULSE402_BASE_URL: mock.url, PULSE402_API_KEY: "p402_test_free" });
   try {

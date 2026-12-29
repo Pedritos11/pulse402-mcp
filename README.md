@@ -10,7 +10,7 @@ Model Context Protocol (MCP) server for **[Pulse402](https://api.pulse402.com)**
 - **Solana pump.fun risk signals**: live market regime, pre-buy token gatekeeper, wallet sniper / smart-money profiles and deployer reputation.
 - **Prediction markets**: cross-venue Polymarket vs Kalshi spreads (net of fees), historical order book depth, spread and depth history, Polymarket wallet win-rate profiles, a Polymarket smart-wallet leaderboard and live whale consensus / smart-money flow.
 
-Paid endpoints can be paid per call with the [x402](https://www.x402.org/) protocol: each call is paid in USDC on Base (`eip155:8453`) with a signed authorization. Alternatively, set `PULSE402_API_KEY` to a Pulse402 API key, which is sent as the `X-API-Key` header. A free API key (10,000 calls/month, 30 calls/min) covers the 4 pump.fun endpoints. A Pro API key ($49/month, no monthly call cap, 300 calls/min) covers all paid endpoints, including prediction markets. Prediction-market endpoints are available via x402 or a Pro API key; free API keys do not cover them. x402 pay-per-call is the default when no API key is set. API keys: [pulse402.com](https://pulse402.com/#pricing).
+Paid endpoints can be paid per call with the [x402](https://www.x402.org/) protocol: each call is paid in USDC on Base (`eip155:8453`) with a signed authorization. Alternatively, set `PULSE402_API_KEY` to a Pulse402 API key, which is sent as the `X-API-Key` header. A free API key covers the 4 pump.fun endpoints (10,000 calls/month, 30 calls/min) and, from a separate pool, the 6 prediction-market endpoints (1,000 calls/month, 10 calls/min). A Pro API key ($49/month, no monthly call cap, 300 calls/min) covers all paid endpoints, including prediction markets. When a free pool is used up, calls fall back to x402. x402 pay-per-call is the default when no API key is set. API keys: [pulse402.com](https://pulse402.com/#pricing).
 
 > **Zero-install option: Remote MCP.** Any MCP client that supports remote Streamable HTTP servers can connect directly to `https://api.pulse402.com/mcp` with no local install, for example `{"mcpServers":{"pulse402":{"url":"https://api.pulse402.com/mcp"}}}`. It exposes the same 11 tools. Without a signed x402 `PAYMENT-SIGNATURE` header, paid tools return a structured price quote. The listing is also on Glama: [glama.ai/mcp/connectors/io.github.Pedritos11/pulse402](https://glama.ai/mcp/connectors/io.github.Pedritos11/pulse402). This npm package is the local stdio server, which pays automatically when `PULSE402_PRIVATE_KEY` is set, or uses a Pulse402 API key when `PULSE402_API_KEY` is set.
 
@@ -113,7 +113,7 @@ Set `PULSE402_API_KEY` in the server environment, for example in Claude Desktop:
 }
 ```
 
-The key is sent as `X-API-Key` on every request. A free key covers `pulse402_pump_regime`, `pulse402_gatekeeper`, `pulse402_wallet_sniper_profile` and `pulse402_deployer_reputation` within 10,000 calls per calendar month (UTC) and 30 calls per minute. A Pro key covers all 10 paid tools, including the 6 prediction-market tools. If the key does not cover a call (a free key on a prediction-market tool, or a key that is over its quota or rate limit), the server answers with the x402 price quote, and the tool then pays via x402 if `PULSE402_PRIVATE_KEY` is set, or returns the quote. An invalid or revoked key returns HTTP 401.
+The key is sent as `X-API-Key` on every request. A free key covers `pulse402_pump_regime`, `pulse402_gatekeeper`, `pulse402_wallet_sniper_profile` and `pulse402_deployer_reputation` within 10,000 calls per calendar month (UTC) and 30 calls per minute, and the 6 prediction-market tools within a separate pool of 1,000 calls per month and 10 calls per minute. A Pro key covers all 10 paid tools. If the key does not cover a call (a key that is over its quota or rate limit), the server answers with the x402 price quote, and the tool then pays via x402 if `PULSE402_PRIVATE_KEY` is set, or returns the quote. An invalid or revoked key returns HTTP 401.
 
 ## Try it without a payment key
 
@@ -155,7 +155,7 @@ Once the server is configured in your MCP client, you can ask things like:
 | --- | --- | --- |
 | `PULSE402_PRIVATE_KEY` | unset | Hex private key of a Base wallet that holds USDC and pays for calls. Use a dedicated wallet with a small balance. No ETH is needed because the x402 facilitator submits the transaction and pays gas. |
 | `X402_PRIVATE_KEY` | unset | Fallback if `PULSE402_PRIVATE_KEY` is not set. |
-| `PULSE402_API_KEY` | unset | Optional Pulse402 API key, sent as `X-API-Key`. A free key covers the 4 pump.fun tools; a Pro key covers all paid tools, including prediction markets. |
+| `PULSE402_API_KEY` | unset | Optional Pulse402 API key, sent as `X-API-Key`. A free key covers the 4 pump.fun tools and the 6 prediction-market tools, with separate quotas; a Pro key covers all paid tools. |
 | `PULSE402_BASE_URL` | `https://api.pulse402.com` | API base URL. |
 | `PULSE402_MAX_USD_PER_CALL` | `0.05` | Maximum USD amount the server may sign for a single call. |
 | `PULSE402_TIMEOUT_MS` | `30000` | HTTP timeout per request. |
