@@ -1,7 +1,7 @@
 {
   "name": "pulse402-mcp",
   "author": "Pedritos11",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "MCP server for Pulse402 (https://api.pulse402.com): pump.fun risk signals and Polymarket/Kalshi prediction-market data. Pay per call via x402 USDC on Base, or use a Pulse402 API key (free tier or Pro).",
   "type": "module",
   "bin": {

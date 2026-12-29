@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1 - 2026-12-29
+
+- Corrected free-tier wording: free API keys also cover the prediction-market tools (separate pool of 1,000 calls/month, 10 calls/min).
+
 ## 0.4.0 - 2026-12-27
 
 - Optional Pulse402 API key: set `PULSE402_API_KEY` (or the `apiKey` option) and it is sent as the `X-API-Key` header. x402 pay-per-call remains the default when no API key is set.

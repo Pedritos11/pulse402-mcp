@@ -37,7 +37,7 @@ export function createServer(options = {}) {
     { name: "pulse402-mcp", version: VERSION },
     {
       instructions:
-        "Pulse402 provides Solana pump.fun risk signals and Polymarket/Kalshi prediction-market data. pulse402_health is free. Paid tools can be paid per call via x402 (USDC on Base), or accessed with a Pulse402 API key in PULSE402_API_KEY (sent as X-API-Key): a free key covers the 4 pump.fun tools within 10,000 calls/month, and a Pro key covers all paid tools including prediction markets. With x402, paid tools pay automatically when PULSE402_PRIVATE_KEY is set, subject to the PULSE402_MAX_USD_PER_CALL safety cap (default $0.05). Without a payment key or API key, paid tools return the live price quote instead of data.",
+        "Pulse402 provides Solana pump.fun risk signals and Polymarket/Kalshi prediction-market data. pulse402_health is free. Paid tools can be paid per call via x402 (USDC on Base), or accessed with a Pulse402 API key in PULSE402_API_KEY (sent as X-API-Key): a free key covers the 4 pump.fun tools within 10,000 calls/month and the 6 prediction-market tools within a separate 1,000 calls/month, and a Pro key covers all paid tools. With x402, paid tools pay automatically when PULSE402_PRIVATE_KEY is set, subject to the PULSE402_MAX_USD_PER_CALL safety cap (default $0.05). Without a payment key or API key, paid tools return the live price quote instead of data.",
     },
   );
 
@@ -302,8 +302,8 @@ export async function main() {
         "Environment:",
         "  PULSE402_PRIVATE_KEY      Base wallet private key (hex) used to pay x402 USDC. Fallback: X402_PRIVATE_KEY.",
         "                            If unset, paid tools return the live 402 price quote (dry-run).",
-        "  PULSE402_API_KEY          Optional Pulse402 API key, sent as X-API-Key. Free key: 4 pump.fun tools.",
-        "                            Pro key: all paid tools, including prediction markets.",
+        "  PULSE402_API_KEY          Optional Pulse402 API key, sent as X-API-Key. Free key: 4 pump.fun + 6 prediction tools,",
+        "                            separate quotas. Pro key: all paid tools.",
         "  PULSE402_BASE_URL         API base URL (default https://api.pulse402.com)",
         "  PULSE402_MAX_USD_PER_CALL Per-call spending cap in USD (default 0.05)",
         "",

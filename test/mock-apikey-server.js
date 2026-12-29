@@ -1,6 +1,6 @@
 // Local mock that mimics the Pulse402 API-key behaviour:
 // - a request with X-API-Key "p402_test_pro" gets 200 on any paid path
-// - a request with X-API-Key "p402_test_free" gets 200 on pump.fun paths, 402 on prediction-market paths
+// - a request with X-API-Key "p402_test_free" gets 200 on pump.fun paths, 402 on prediction-market paths (simulates a used-up prediction pool)
 // - otherwise 402 with a v2 PAYMENT-REQUIRED header
 import http from "node:http";
 
